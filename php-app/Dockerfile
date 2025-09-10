@@ -20,3 +20,12 @@ EXPOSE 80
 # Start Apache
 CMD ["apache2-foreground"]
 
+
+# Ensure a harmless fallback index and correct permissions so Apache never 403s
+RUN if [ ! -f /var/www/html/index.php ] && [ ! -f /var/www/html/index.html ]; then \
+      cat > /var/www/html/index.php <<'PHP'; \
+<?php echo "OK"; ?> \
+PHP \
+    ; fi \
+ && chown -R www-data:www-data /var/www/html \
+ && chmod -R 755 /var/www/html
